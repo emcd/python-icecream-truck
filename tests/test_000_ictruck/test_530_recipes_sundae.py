@@ -27,7 +27,7 @@ import pytest
 from rich.console import Console
 from rich.style import Style
 
-from . import PACKAGE_NAME, cache_import_module
+from .__ import PACKAGE_NAME, cache_import_module
 
 
 class FakeConsole:
