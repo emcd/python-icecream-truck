@@ -23,6 +23,29 @@ Release Notes
 
 .. towncrier release notes start
 
+ictruck 1.6 (2026-11-30)
+========================
+
+Enhancements
+------------
+
+- Support for Python 3.14 and 3.15.
+
+
+Notices
+-------
+
+- Project has entered maintenance mode (``Development Status :: 7 - Inactive``).
+  New projects should consider its successor, ``ictr``.
+
+
+Removals
+--------
+
+- Drop support for PyPy and Python 3.10 and 3.11. Minimum supported Python
+  version is now 3.12.
+
+
 Ictruck 1.5 (2025-07-04)
 ========================
 
