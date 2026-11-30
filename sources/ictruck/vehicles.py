@@ -404,7 +404,7 @@ def trace_levels_from_environment(
 
 
 @_validate_arguments
-def install( # noqa: PLR0913
+def install( # noqa: PLR0913, PLR0917
     alias: InstallAliasArgument = builtins_alias_default,
     active_flavors: ProduceTruckActiveFlavorsArgument = __.absent,
     generalcfg: ProduceTruckGeneralcfgArgument = __.absent,
@@ -430,7 +430,7 @@ def install( # noqa: PLR0913
 
 
 @_validate_arguments
-def produce_truck( # noqa: PLR0913
+def produce_truck( # noqa: PLR0913, PLR0917
     active_flavors: ProduceTruckActiveFlavorsArgument = __.absent,
     generalcfg: ProduceTruckGeneralcfgArgument = __.absent,
     modulecfgs: ProduceTruckModulecfgsArgument = __.absent,
