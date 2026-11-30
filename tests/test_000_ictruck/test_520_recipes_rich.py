@@ -26,7 +26,7 @@ import sys
 import pytest
 from rich.console import Console
 
-from . import PACKAGE_NAME, cache_import_module
+from .__ import PACKAGE_NAME, cache_import_module
 
 
 @pytest.fixture( scope = 'session' )

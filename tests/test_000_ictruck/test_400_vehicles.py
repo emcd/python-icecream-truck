@@ -31,7 +31,7 @@ import pytest
 
 from hypothesis import strategies as st
 
-from . import PACKAGE_NAME, cache_import_module
+from .__ import PACKAGE_NAME, cache_import_module
 
 
 valid_env_str = st.text(

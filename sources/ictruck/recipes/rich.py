@@ -75,7 +75,7 @@ ProduceTruckStderrArgument: __.typx.TypeAlias = __.typx.Annotated[
 
 
 @_validate_arguments
-def install( # noqa: PLR0913
+def install( # noqa: PLR0913, PLR0917
     alias: __.InstallAliasArgument = __.builtins_alias_default,
     flavors: __.ProduceTruckFlavorsArgument = __.absent,
     active_flavors: __.ProduceTruckActiveFlavorsArgument = __.absent,

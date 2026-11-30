@@ -26,7 +26,7 @@ import io
 import logging
 
 import pytest
-from hypothesis import settings, HealthCheck
+from hypothesis import HealthCheck, settings
 
 
 # Configure Hypothesis to avoid slow/flaky test cases
@@ -126,3 +126,7 @@ def clean_builtins( ):
     for key in list( builtins.__dict__.keys( ) ):
         if key not in original: delattr( builtins, key )
         else: builtins.__dict__[ key ] = original[ key ]
+
+def pytest_sessionfinish( session, exitstatus ):
+    if exitstatus == 5:  # pytest exit code for "no tests collected"
+        session.exitstatus = 0

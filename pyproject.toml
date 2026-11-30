@@ -13,29 +13,30 @@ description = 'Flexible factory for Icecream debuggers.'
 dynamic = [ 'version' ]
 license = 'Apache-2.0'
 readme = { 'file' = 'README.rst', 'content-type' = 'text/x-rst' }
-requires-python = '>= 3.10'
+requires-python = '>= 3.12'
 dependencies = [
-  'absence~=1.1',
   'accretive~=4.1',
   'colorama',
-  'frigid~=4.1',
   'icecream',
   'typing-extensions',
   # --- BEGIN: Injected by Copier ---
+  'absence~=1.1',
+  'dynadoc~=1.4',
+  'frigid~=4.2',
   # --- END: Injected by Copier ---
 ]
 classifiers = [ # https://pypi.org/classifiers
-  'Development Status :: 5 - Production/Stable',
+  'Development Status :: 7 - Inactive',
   'Intended Audience :: Developers',
   'License :: OSI Approved :: Apache Software License',
   'Programming Language :: Python :: 3 :: Only',
   # --- BEGIN: Injected by Copier ---
-  'Programming Language :: Python :: 3.10',
-  'Programming Language :: Python :: 3.11',
   'Programming Language :: Python :: 3.12',
   'Programming Language :: Python :: 3.13',
+  'Programming Language :: Python :: 3.14',
+  'Programming Language :: Python :: 3.15',
   'Programming Language :: Python :: Implementation :: CPython',
-  # 'Programming Language :: Python :: Implementation :: PyPy',
+  # --- END: Injected by Copier ---
   'Topic :: Software Development',
 ]
 keywords = [ 'icecream', 'debug', 'introspect' ]
@@ -64,7 +65,7 @@ gha-runners = [
 ]
 [tool.coverage.run]
 branch = true
-command_line = '-m pytest' # TODO? '--fail-under'
+command_line = '-m pytest'
 data_file = '.auxiliary/caches/pytest/coverage.sqlite3'
 parallel = true
 source = [ 'sources' ]
@@ -95,16 +96,15 @@ strict-naming = false
 # --- BEGIN: Injected by Copier ---
 # --- END: Injected by Copier ---
 [tool.hatch.envs.default]
-python = '3.10'
+python = '3.12'
 [tool.hatch.envs.develop]
 description = ''' Development environment. '''
+builder = true
 dependencies = [
-  'Jinja2',
   'coverage[toml]',
   'furo',
-  'packaging',
-  'pre-commit',
-  'pyfakefs',
+  'isort',
+  'myst-parser',
   'pyright',
   'pytest',
   'pytest-mock',
@@ -114,6 +114,7 @@ dependencies = [
   'sphinx-copybutton',
   'sphinx-inline-tabs',
   'towncrier',
+  'vulture',
   # --- BEGIN: Injected by Copier ---
   'hypothesis',
   # --- END: Injected by Copier ---
@@ -129,30 +130,47 @@ HYPOTHESIS_STORAGE_DIRECTORY = '.auxiliary/caches/hypothesis'
 # --- END: Injected by Copier ---
 [tool.hatch.envs.develop.scripts]
 docsgen = [
-  """sphinx-build -E -b linkcheck -d .auxiliary/caches/sphinx \
-     documentation .auxiliary/artifacts/sphinx-linkcheck""",
-  """sphinx-build -a -d .auxiliary/caches/sphinx \
-     documentation .auxiliary/artifacts/sphinx-html""",
+  """sphinx-build -E -b linkcheck -d .auxiliary/caches/sphinx --quiet \
+      documentation .auxiliary/artifacts/sphinx-linkcheck""",
+  """sphinx-build -a -d .auxiliary/caches/sphinx --quiet \
+      documentation .auxiliary/artifacts/sphinx-html""",
+]
+fragments = [
+  """python .auxiliary/scripts/validate-fragments.py""",
+]
+module-sizes = [
+  """python .auxiliary/scripts/validate-module-sizes.py""",
 ]
 linters = [
   """ruff check --quiet sources documentation tests examples""",
+  # External install only (e.g. uv tool install): a develop dependency
+  # cycles for packages below emcd-vibe-linter in the stack.
+  #"""vibelinter check""",
   # --- BEGIN: Injected by Copier ---
   # --- END: Injected by Copier ---
+  """isort --check-only --diff sources tests""",
   """pyright sources""",
+  'fragments',
+  'module-sizes',
 ]
 packagers = [
   """hatch build""",
   # --- BEGIN: Injected by Copier ---
   # --- END: Injected by Copier ---
 ]
-testers-no-reports = [
-  'coverage erase',
-  'coverage run',
+testers-documentation = [
   """coverage run -m sphinx.cmd.build \
-     -E -b doctest -d .auxiliary/caches/sphinx \
-     documentation .auxiliary/artifacts/sphinx-doctest""",
+      -E -b doctest -d .auxiliary/caches/sphinx --quiet \
+      documentation .auxiliary/artifacts/sphinx-doctest""",
+]
+testers-serotine = [ """coverage run -m pytest -m slow"""  ]
+testers-no-reports = [
+  'coverage run',
+  'testers-documentation',
+  'testers-serotine',
 ]
 testers = [
+  'coverage erase',
   'testers-no-reports',
   'coverage combine',
   'coverage report --skip-covered',
@@ -170,14 +188,32 @@ description = ''' Quality assurance environment. '''
 template = 'develop'
 [[tool.hatch.envs.qa.matrix]]
 python = [
-    '3.10',
-    '3.11',
     '3.12',
     '3.13',
-    'pypy3.10',
+    '3.14',
+    '3.15',
 ]
 [tool.hatch.version]
 path = 'sources/ictruck/__init__.py'
+
+# https://pycqa.github.io/isort/docs/configuration/config_files.html
+[tool.isort]
+# profile = 'black'
+src_paths = [ 'sources', 'tests' ]
+case_sensitive = true
+# ensure_newline_before_comments = true
+# force_sort_within_sections = true
+ignore_whitespace = true
+include_trailing_comma = true
+known_first_party = [ 'ictruck' ]
+lines_between_types = 1
+line_length = 79
+multi_line_output = 3
+quiet = true
+# skip_gitignore = true
+skip_glob = [ '*/__/imports.py', '*/__init__.py' ]
+split_on_trailing_comma = true
+use_parentheses = true
 
 # https://mypy.readthedocs.io/en/stable/config_file.html
 [tool.mypy]
@@ -192,8 +228,8 @@ strict = false
 
 # https://microsoft.github.io/pyright/#/configuration
 [tool.pyright]
-ignore = [ 'documentation', 'tests' ] # Stronger hint for language server.
-include = [ 'sources' ]
+ignore = [ '.auxiliary', 'documentation', 'tests' ] # Ignore diagnostics.
+include = [ 'sources', 'tests' ]      # Consider for operations.
 reportConstantRedefinition = true
 reportInvalidTypeVarUse = true
 reportMatchNotExhaustive = true
@@ -225,15 +261,19 @@ stubPath = 'sources/ictruck/_typedecls'
 # Note: Cannot run doctests from Pytest, because Pytest tries to update '_'
 #       attribute on protected modules. Instead, we use Sphinx to run doctests.
 minversion = '8.1'
-addopts = '--capture=no --exitfirst -rfE'
+addopts = """--capture=no --exitfirst --quiet -rfE -m 'not slow'""" # TODO? '--fail-under'
 testpaths = [ 'tests' ]
 python_files = [ 'test_*.py' ]
 python_functions = [ 'test_[0-9][0-9][0-9]_*' ]
 cache_dir = '.auxiliary/caches/pytest'
+markers = [
+    "slow: long-running tests",
+]
 
 [tool.ruff]
 #builtins = [ 'ic' ]
 cache-dir = '.auxiliary/caches/ruff'
+extend-exclude = [ 'vulturefood.py' ]
 indent-width = 4
 line-length = 79
 [tool.ruff.lint]
@@ -284,6 +324,7 @@ max-complexity = 12
   'PLR0124',  # comparison-with-itself
   'PLR0913',  # too-many-arguments
   'PLR0915',  # too-many-statements
+  'PLR0917',  # too-many-positional-arguments
   'PLR1704',  # redefined-argument-from-local
   'PLR2004',  # magic-value-comparison
   'PLW0129',  # assert-on-string-literal
@@ -323,3 +364,16 @@ showcontent = true
 directory = 'repair'
 name = 'Repairs'
 showcontent = true
+
+[tool.vibelinter]
+context = 3
+exclude_paths = [ '.auxiliary/**', '.venv/**', 'tests/**',  ]
+
+[tool.vulture]
+paths = [ '.auxiliary/configuration/vulturefood.py', 'sources' ]
+min_confidence = 60
+exclude = [
+  '*/imports.py',
+]
+ignore_decorators = [ '@__.abc.abstractmethod', '@__.typx.overload' ]
+ignore_names = [ 'main' ]

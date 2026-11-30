@@ -23,7 +23,7 @@
 
 import pytest
 
-from . import cache_import_module
+from .__ import cache_import_module
 
 
 @pytest.fixture

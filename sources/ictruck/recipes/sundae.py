@@ -233,7 +233,7 @@ def _produce_console( ) -> _Console: # pragma: no cover
 
 
 @_validate_arguments
-def produce_module_configuration( # noqa: PLR0913
+def produce_module_configuration( # noqa: PLR0913, PLR0917
     colorize: ProduceModulecfgColorizeArgument = __.absent,
     prefix_label_as: ProduceModulecfgPrefixLabelAsArgument = __.absent,
     prefix_styles: ProduceModulecfgPrefixStylesArgument = __.absent,
@@ -265,7 +265,7 @@ def produce_module_configuration( # noqa: PLR0913
 
 
 @_validate_arguments
-def register_module( # noqa: PLR0913
+def register_module( # noqa: PLR0913, PLR0917
     name: __.RegisterModuleNameArgument = __.absent,
     colorize: ProduceModulecfgColorizeArgument = __.absent,
     prefix_label_as: ProduceModulecfgPrefixLabelAsArgument = __.absent,
@@ -392,7 +392,7 @@ def _produce_trace_prefix(
         console, auxiliaries, control, mname, label, styles ) + indent
 
 
-def _render_prefix( # noqa: PLR0913
+def _render_prefix( # noqa: PLR0913, PLR0917
     console: _Console,
     auxiliaries: Auxiliaries,
     control: PrefixFormatControl,
